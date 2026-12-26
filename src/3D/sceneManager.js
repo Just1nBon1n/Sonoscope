@@ -3,16 +3,6 @@
 // Importation de la bibliothèque Three.js
 import * as THREE from "three";
 
-// Importation du PostProcessing pour les effets visuels
-import { 
-    EffectComposer, 
-    RenderPass, 
-    BloomEffect, 
-    GodRaysEffect, 
-    EffectPass, 
-    SMAAEffect,
-    EdgeDetectionMode
-} from "postprocessing";
 
 // === Fonction d'initialisation de la scène 3D ================================
 /**
@@ -30,32 +20,16 @@ export function initScene(canvas3D) {
   // Création de la scène
   const scene = new THREE.Scene();
 
-  // Création de la caméra
-  const camera = new THREE.PerspectiveCamera(
-    50,
-    window.innerWidth / window.innerHeight,
-    0.1,
-    1000
-  );
-
-  // Création du rendu
-  const renderer = new THREE.WebGLRenderer({
-    canvas: canvas3D,
-    antialias: false,   // Post-processing gère l'anti-aliasing
-    powerPreference: "high-performance",
-  })
-
-  // Configuration du color space et du tone mapping
-  renderer.outputColorSpace = THREE.SRGBColorSpace;
-  renderer.toneMapping = THREE.NoToneMapping;
-  renderer.toneMappingExposure = 1.0;
   
-  // Configuration de la taille du rendu et du pixel ratio pour une meilleure qualité
-  renderer.setSize(window.innerWidth, window.innerHeight);
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));   
+
+  
+  
+   
+  
 
   // Ajout du brouillard pour plus de profondeur
   scene.fog = new THREE.FogExp2(0x020202, 0.008); 
+  // Configuration de la couleur de fond du rendu
   renderer.setClearColor(0x020202);
 
   // Création des lumières directionnelles pour éclairer les socles et les cubes
@@ -98,47 +72,17 @@ export function initScene(canvas3D) {
 
 // === Fonction d'initialisation du post-processing ============================
 export function initPostProcessing(renderer, scene, camera, sourceLumineuse) {
-  // 1. Création du composer pour le post-processing
-  const composer = new EffectComposer(renderer, {
-    frameBufferType: THREE.FloatType,
-    multisampling: 8
-  });
+  
 
-  // 2. Configuration du rendu de base
-  composer.addPass(new RenderPass(scene, camera));
+  
 
-  // 3. Configuration du bloom pour l'effet de lueur
-  const bloomEffect = new BloomEffect({
-    intensity: 1.5,
-    luminanceThreshold: 0.3,
-    luminanceSmoothing: 0.2,
-  });
+  
 
-  // 4. Configurations des rayons de lumière (God Rays) 
-  const godRaysEffect = new GodRaysEffect(camera, sourceLumineuse, {
-    height: 480,
-    density: 0.96,
-    decay: 0.97,
-    weight: 0.3,
-    exposure: 0.1,
-    samples: 100, // Nombre de rayons 
-    clampMax: 10.0
-  });
+  
 
-  // 5. Anti-aliasing de haute qualité (SMAA)
-  const smaaEffect = new SMAAEffect({
-    preset: 3, // Preset de qualité élevée
-    edgeDetectionMode: EdgeDetectionMode.COLOR
-  });
+  
 
-  // 6. Ajout des passes dans le composer (ordre important)
-  const effectPass = new EffectPass(
-    camera,
-    godRaysEffect,
-    bloomEffect,
-    smaaEffect
-  );
-  composer.addPass(effectPass);
+  
 
   return { composer, bloomEffect, godRaysEffect };
 }

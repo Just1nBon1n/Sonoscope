@@ -6,30 +6,30 @@
 import { 
   initAudio,
   obtenirDonneesLog 
-} from "./modules/audioManager.js";
+} from "./managers/audioManager.js";
 import {
   extractionCouleurs,
   trierPaletteParLuminance,
   analyserPalette,
   genererBinomesMur
-} from "./modules/colorManager.js";
+} from "./managers/colorManager.js";
 // import { initGUI } from "./modules/guiManager.js";
 import {
   obtenirMetadonneesMusique,
   setLastFmUser,
-} from "./modules/metaDataManager.js";
+} from "./managers/metaDataManager.js";
 import {
   initScene,
   initObjets,
   initPostProcessing,
-} from "./modules/sceneManager.js";
+} from "./3D/sceneManager.js";
 import {
   updateMusiqueUI,
   initPaletteUI,
   setupDebugToggle,
   drawDebug,
   drawCompareDebug,
-} from "./modules/uiManager.js";
+} from "./managers/uiManager.js";
 
 // === Importation de la bibliothèque Three.js et des modules ==================
 import * as THREE from "three";

@@ -79,24 +79,44 @@ export let LASTFM_USER = "B0N_Z";
 export function setLastFmUser(newUser) {
   if (newUser && newUser.trim() !== "") {
     LASTFM_USER = newUser.trim();
+    // Vider le cache pour forcer une vraie mise à jour au prochain poll
+    dernierTitreArtiste = null;
+    dernierIsrc = null;
+    dernierePochette = null;
+    derniersAudioFeatures = null;
+
     console.log(`Utilisateur cible modifié : ${LASTFM_USER}`);
   }
 }
 
 async function obtenirMusiqueCourante() {
   // URL de l'API Last.fm pour récupérer les morceaux récents de l'utilisateur
-  const url = `https://ws.audioscrobbler.com/2.0/?method=user.getrecenttracks&user=${LASTFM_USER}&api_key=${LASTFM_API_KEY}&format=json&limit=1`;
+  const url = `https://ws.audioscrobbler.com/2.0/?method=user.getrecenttracks&user=${encodeURIComponent(LASTFM_USER)}&api_key=${LASTFM_API_KEY}&format=json&limit=1`;
 
   try {
     const reponse = await fetch(url);
-    const donnees = await reponse.json();
-    // Récupérer le morceau le plus récent
-    const track = donnees.recenttracks.track[0];
 
-    // Si aucun morceau n'est trouvé, retourner null et message dans la console
+    // 1. Stopper proprement si erreur HTTP 403 / 429 / 500
+    if (!reponse.ok) {
+      console.warn(`Last.fm HTTP ${reponse.status} pour "${LASTFM_USER}". Vérifie clé API ou l'utilisateur.`);
+      return null;
+    }
+
+    const donnees = await reponse.json();
+
+    // 2. Stopper proprement si Last.fm renvoie une erreur dans le JSON
+    if (donnees.error) {
+      console.warn(`Erreur API Last.fm (${donnees.error}) : ${donnees.message}`);
+      return null;
+    }
+
+    // 3. Récupérer le morceau le plus récent
+    const tracks = donnees?.recenttracks?.track;
+    const track = Array.isArray(tracks) ? tracks[0] : tracks;
+
     if (!track) {
       console.warn(`L'utilisateur ${LASTFM_USER} est introuvable ou n'a pas d'historique.`);
-      return null; 
+      return null;
     }
 
     // Vérifier si le morceau est en cours de lecture
