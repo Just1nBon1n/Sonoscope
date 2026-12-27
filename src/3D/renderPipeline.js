@@ -1,5 +1,6 @@
 // renderPipeline.js
 // Ce module gère le pipeline de rendu pour la scène 3D
+// Importation de la bibliothèque Three.js
 import * as THREE from "three";
 
 // Importation du PostProcessing pour les effets visuels

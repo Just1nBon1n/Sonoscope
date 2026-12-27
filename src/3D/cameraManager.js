@@ -1,5 +1,6 @@
 // cameraManager.js
 // Ce module gère la création et la configuration de la caméra pour la scène 3D
+// Importation de la bibliothèque Three.js
 import * as THREE from "three";
 
 // === Fonction de création et de la configuration de la caméra ================

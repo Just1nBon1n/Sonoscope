@@ -7,6 +7,7 @@ import {
   initAudio,
   obtenirDonneesLog 
 } from "./managers/audioManager.js";
+
 import {
   extractionCouleurs,
   trierPaletteParLuminance,
@@ -14,15 +15,25 @@ import {
   genererBinomesMur
 } from "./managers/colorManager.js";
 // import { initGUI } from "./modules/guiManager.js";
+
 import {
   obtenirMetadonneesMusique,
   setLastFmUser,
 } from "./managers/metaDataManager.js";
-import {
-  initScene,
-  initObjets,
-  initPostProcessing,
+
+import { 
+  RenderPipeline 
+} from "./3D/renderPipeline.js";
+import { 
+  CameraManager 
+} from "./3D/cameraManager.js";
+import { 
+  SceneManager 
 } from "./3D/sceneManager.js";
+import { 
+  VisuSphere 
+} from "./3D/scenes/visuSphere.js";
+
 import {
   updateMusiqueUI,
   initPaletteUI,
@@ -70,18 +81,11 @@ if (pseudoAuDemarrage) {
 }
 
 // === Écouteur d'évenements ===================================================
-// --- Gestion de resize de la fenêtre -----------------------------------------
+// --- Redimensionnement de la fenêtre -----------------------------------------
 window.addEventListener("resize", () => {
-  // Mettre à jour la caméra
-  camera.aspect = window.innerWidth / window.innerHeight;
-  camera.updateProjectionMatrix();
-
-  // Mettre à jour le rendu
-  renderer.setSize(window.innerWidth, window.innerHeight);
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  sceneManager.resize(window.innerWidth, window.innerHeight);
 });
 
-// -----------------------------------------------------------------------------
 // Événement de clic sur le bouton de démarrage (Agit comme le clic initial pour activer l'audio)
 btnStart.addEventListener("click", async () => {
   // On utilise le pseudo défini au démarrage
@@ -254,22 +258,23 @@ async function gestionCouleurs(musicData) {
 // Importation du canvas 3D
 const canvas3D = document.getElementById("scene3D");
 
-// Récupération des éléments de la scène 3D ("Déstructuration")
-const { scene, camera, renderer, sourceLumineuse } = initScene(canvas3D);
-const monde = initObjets(scene);
+// Initialisation du pipeline de rendu, du gestionnaire de caméra et du gestionnaire de scènes
+const renderPipeline = new RenderPipeline(canvas3D);
+const cameraManager = new CameraManager();
+const sceneManager = new SceneManager(renderPipeline, cameraManager);
 
-// Initialisation du nouveau post-processing avec la source
-const { composer, bloomEffect, godRaysEffect } = initPostProcessing(
-  renderer,
-  scene,
-  camera,
-  sourceLumineuse,
-);
+const visuSphere = new VisuSphere();
+const monde = sceneManager.loadScene(visuSphere);
+
+// On garde ces raccourcis pour ne pas casser ta boucle animate() actuelle
+const camera = cameraManager.camera;
+const renderer = renderPipeline.renderer;
+const sourceLumineuse = visuSphere.sourceLumineuse;
 
 // Ajout des éléments du post-processing dans l'objet monde
-monde.composer = composer;
-monde.bloom = bloomEffect;
-monde.godRays = godRaysEffect;
+monde.composer = renderPipeline.composer;
+monde.bloom = renderPipeline.bloomEffect;
+monde.godRays = renderPipeline.godRaysEffect;
 
 // Initialisation par défaut pour éviter les crashs au démarrage
 monde.paletteActuelle = Array(12)
@@ -284,13 +289,9 @@ monde.bloomThresholdCible = 0.2;
 monde.bloomIntensityCible = 1.5;
 monde.facteurAmbiance = 0.2;
 
-// Initialisation de l'interface de contrôle
-// Je n'utilise plus GUI
-// initGUI(camera, monde);
-
 // Variables pour l'animation de la caméra
 let angleCamera = 0;
-const distanceCamera = 25; // La distance entre la caméra et le centre
+const distanceCamera = 25;
 const vitesseRotation = 0.002;
 
 // Création d'une horloge pour les animations temporelles
@@ -914,7 +915,7 @@ function animate() {
   }
 
   // Rendu final avec le composer pour les effets
-  composer.render();
+  sceneManager.render();
 }
 // =============================================================================
 
